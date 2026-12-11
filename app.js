@@ -92,8 +92,8 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
   function rdTable(ch, inferred) {
     const c = ch && C[ch];
     if (!ch) return '<div class="rdnone">未釋</div>';
-    if (!c) return `<table class="rdt">${SYS.map(s => `<tr><th>${esc(s.en || s.short)}</th><td>${ph((REL && REL.readings[ch] && REL.readings[ch][s.id] || []).join(' ; '))}</td></tr>`).join('')}</table>`;
-    return `<table class="rdt">${inferred ? `<caption>推定釋讀：${esc(ch)}</caption>` : ''}${SYS.map(s => { const p = c.ph[s.id]; const bu = buOf(ch, s.id).map(b => buLabel(b, s.id)).join('/'); return `<tr><th>${esc(s.en || s.short)}</th><td>${p && p.has ? `${ph(p.str)}${bu ? `<span class="bu">${esc(bu)}</span>` : ''}` : '<span class="mut">—</span>'}</td></tr>`; }).join('')}</table>`;
+    if (!c) return `<table class="rdt"><caption>上古構擬音</caption>${SYS.map(s => `<tr><th>${esc(s.en || s.short)}</th><td>${ph((REL && REL.readings[ch] && REL.readings[ch][s.id] || []).join(' ; '))}</td></tr>`).join('')}</table>`;
+    return `<table class="rdt"><caption>上古構擬音${inferred ? ` · 推定釋讀 ${esc(ch)}` : ''}</caption>${SYS.map(s => { const p = c.ph[s.id]; const bu = buOf(ch, s.id).map(b => buLabel(b, s.id)).join('/'); return `<tr><th>${esc(s.en || s.short)}</th><td>${p && p.has ? `${ph(p.str)}${bu ? `<span class="bu">${esc(bu)}</span>` : ''}` : '<span class="mut">—</span>'}</td></tr>`; }).join('')}</table>`;
   }
   function laterReadings(ch, inferred = false) {
     const data = ch && C[ch] && C[ch].sch_later;
@@ -106,7 +106,7 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
         return `<div class="later-form" data-reading-status="${esc(e.status)}">${ph(e.form)}<span class="small mut">${status}${source ? ' · ' + source : ''}</span></div>`;
       }).join('') : '<span class="mut">—</span>';
     };
-    return `<details class="later-readings" data-later-char="${esc(ch || '')}"><summary>中古音／後漢音</summary><div class="later-body"><div class="small mut">Schuessler${inferred ? ` · 推定 ${esc(ch)}` : ''}</div>${ch ? `<table class="later-table"><tbody><tr><th>中古音 MC</th><td>${reading('mc')}</td></tr><tr><th>後漢音 LHan</th><td>${reading('lhan')}</td></tr></tbody></table>` : '<p class="mut small">未釋</p>'}</div></details>`;
+    return `<details class="later-readings" data-later-char="${esc(ch || '')}"><summary>中古轉寫／後漢構擬</summary><div class="later-body"><div class="small mut">Schuessler${inferred ? ` · 推定 ${esc(ch)}` : ''}</div>${ch ? `<table class="later-table"><tbody><tr><th>中古 MC · 轉寫</th><td>${reading('mc')}</td></tr><tr><th>後漢 LHan · 構擬</th><td>${reading('lhan')}</td></tr></tbody></table>` : '<p class="mut small">未釋</p>'}</div></details>`;
   }
   function card(t) {
     const im = t.im && t.im[0]; const href = `#/t/${enc(t.id)}`; const r = readForCard(t);
@@ -213,7 +213,7 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
     LISTS[id] = list;
     const visible = paginate ? list.slice(0, PAGE) : list;
     const more = paginate && list.length > PAGE ? `<button class="more" data-chars="1" data-more="${id}" data-off="${PAGE}">顯示更多（還有 ${list.length - PAGE} 字）</button>` : '';
-    if (VIEW() === 'table') return `<div class="scroll"><table class="rlist char-list"><thead><tr><th>字</th><th>楚簡字形</th>${SYS.map(s => `<th>${esc(s.en || s.short)}</th>`).join('')}<th>Schuessler 條目</th></tr></thead><tbody id="${id}">${visible.map(charRow).join('')}</tbody></table></div>${more}`;
+    if (VIEW() === 'table') return `<div class="scroll"><table class="rlist char-list"><thead><tr><th>字</th><th>楚簡字形</th>${SYS.map(s => `<th>${esc(s.en || s.short)} · 上古構擬</th>`).join('')}<th>Schuessler 條目</th></tr></thead><tbody id="${id}">${visible.map(charRow).join('')}</tbody></table></div>${more}`;
     return `<div class="cards" id="${id}">${visible.map(charCard).join('')}</div>${more}`;
   }
   function charsSection(title, list) {
@@ -416,8 +416,8 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
     const changed = previous.length && now.length && JSON.stringify(previous) !== JSON.stringify([...now].sort());
     return `<section class="relations" data-rel-char="${esc(ch)}"><h3><span class="small mut">${esc(role)}</span> ${zi(ch)} <span>書中條目與同音字</span></h3>
       <div class="relation-book"><h4>Schuessler 同條目字</h4>${schGroupLinks(ch)}</div>
-      <h4>同音字</h4>
-      <div class="scroll"><table class="homophones"><thead><tr><th>系統</th><th>本字擬音</th><th>同音字</th></tr></thead><tbody>${homophoneRows(ch)}</tbody></table></div>
+      <p><a class="srcl" href="correspondences.html?q=${enc(ch)}">查三期對應</a> <a class="srcl" href="evidence.html?q=${enc(ch)}">查押韻、聲符與假借</a></p><h4>同一體系的上古擬音相同</h4>
+      <div class="scroll"><table class="homophones"><thead><tr><th>系統</th><th>本字上古構擬音</th><th>同音字</th></tr></thead><tbody>${homophoneRows(ch)}</tbody></table></div>
       ${changed ? `<p class="reading-update small">Schuessler 同音檢索採用更新整理本 ${ph(now.join(' ; '))}；既有資料為 ${ph(old)}。</p>` : ''}</section>`;
   }
   function viewSchGroup(id) {
@@ -430,18 +430,18 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
     if (!c) {
       const reading = REL && REL.readings[ch];
       if (!reading || !Object.values(reading).some(v => v.length)) return `<p class="mut">「${esc(ch)}」查無擬音</p>`;
-      return `<div class="scroll"><table class="kaom"><thead><tr><th>系統</th><th>擬音</th></tr></thead><tbody>${SYS.filter(s => ['BS', 'SCH', 'ZZ'].includes(s.id)).map(s => `<tr><td>${esc(s.en || s.short)}</td><td>${ph((reading[s.id] || []).join(' ; '))}</td></tr>`).join('')}</tbody></table></div>`;
+      return `<div class="scroll"><table class="kaom"><thead><tr><th>系統</th><th>上古構擬音</th></tr></thead><tbody>${SYS.filter(s => ['BS', 'SCH', 'ZZ'].includes(s.id)).map(s => `<tr><td>${esc(s.en || s.short)}</td><td>${ph((reading[s.id] || []).join(' ; '))}</td></tr>`).join('')}</tbody></table></div>`;
     }
     const rows = [];
     for (const s of SYS) {
       const p = c.ph[s.id]; const rd = c.rd[s.id] || [];
       if (!rd.length && !(p && p.has)) { rows.push(`<tr><td class="sys">${esc(s.name)}</td><td class="mut" colspan="5">無</td></tr>`); continue; }
-      if (s.id === 'BS') rd.forEach((e, i) => rows.push(`<tr><td class="sys">${i ? '' : esc(s.name)}</td><td>${ph(e.oc)}</td><td>${esc(buOf(ch, 'BS').join('/'))}</td><td>聲 <span class="ph">${esc((p.C[0] || []).join('/'))}</span>　類 ${esc((p.C[1] || []).join('/'))}　${esc((p.C[2] || []).join('/'))}</td><td>中古 <span class="ph">${esc(e.mc)}</span> · ${esc(e.py)} · ${esc(e.gl)}</td><td>GSR ${e.gsr ? `<a href="#/series/${enc(e.gsr.replace(/[a-z']+$/, ''))}">${esc(e.gsr)}</a>` : '—'}</td></tr>`));
+      if (s.id === 'BS') rd.forEach((e, i) => rows.push(`<tr><td class="sys">${i ? '' : esc(s.name)}</td><td>${ph(e.oc)}</td><td>${esc(buOf(ch, 'BS').join('/'))}</td><td>聲 <span class="ph">${esc((p.C[0] || []).join('/'))}</span>　類 ${esc((p.C[1] || []).join('/'))}　${esc((p.C[2] || []).join('/'))}</td><td>中古轉寫 <span class="ph">${esc(e.mc)}</span> · ${esc(e.py)} · ${esc(e.gl)}</td><td>GSR ${e.gsr ? `<a href="#/series/${enc(e.gsr.replace(/[a-z']+$/, ''))}">${esc(e.gsr)}</a>` : '—'}</td></tr>`));
       else if (s.id === 'SCH') rows.push(`<tr><td class="sys">${esc(s.name)}</td><td>${ph(p.str)}</td><td>${esc(buOf(ch, 'SCH').join('／'))}</td><td>聲 <span class="ph">${esc((p.C[0] || []).join('/'))}</span>　類 ${esc((p.C[1] || []).join('/'))}　${esc((p.C[2] || []).join('/'))}</td><td class="mut small">${c.sch_source === 'ocr' ? 'OCR 待核' : ''}</td><td>${groupBadges(ch)}</td></tr>`);
-      else if (s.id === 'ZZ') rd.forEach((e, i) => rows.push(`<tr><td class="sys">${i ? '' : esc(s.name)}</td><td>${ph(e.oc)}</td><td>${zzLabel(e.yb)}</td><td>聲 <span class="ph">${esc((p.C[0] || []).join('/'))}</span>　類 ${esc((p.C[1] || []).join('/'))}　${esc((p.C[2] || []).join('/'))}</td><td>${esc(e.gy)} · ${esc(e.fq)}</td><td>聲符 ${e.sf ? zi(e.sf) : '—'}</td></tr>`));
+      else if (s.id === 'ZZ') rd.forEach((e, i) => rows.push(`<tr><td class="sys">${i ? '' : esc(s.name)}</td><td>${ph(e.oc)}</td><td>${zzLabel(e.yb)}</td><td>聲 <span class="ph">${esc((p.C[0] || []).join('/'))}</span>　類 ${esc((p.C[1] || []).join('/'))}　${esc((p.C[2] || []).join('/'))}</td><td>廣韻音類 ${esc(e.gy)} · 反切 ${esc(e.fq)}</td><td>聲符 ${e.sf ? zi(e.sf) : '—'}</td></tr>`));
       else rd.forEach((e, i) => rows.push(`<tr><td class="sys">${i ? '' : esc(s.name)}</td><td>${ph(e.oc)}</td><td>${esc(e.bu)}</td><td>${esc(e.sys)}</td><td>${esc(e.src)} ${esc(e.no)}</td><td>${e.sf ? zi(e.sf) : '—'}</td></tr>`));
     }
-    return `<div class="scroll"><table class="kaom"><thead><tr><th>系統</th><th>擬音</th><th>韻部</th><th>聲母／聲類／部位</th><th>其他</th><th>諧聲／聲符</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${laterReadings(ch)}
+    return `<div class="scroll"><table class="kaom"><thead><tr><th>系統</th><th>上古構擬音</th><th>韻部</th><th>聲母／聲類／部位</th><th>其他</th><th>諧聲／聲符</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>${laterReadings(ch)}
       ${c.nm ? `<p class="mut small">歸一字：${zi(c.nm)}</p>` : ''}${c.hd ? `<p class="small">韻符：Schuessler K. ${c.hd.ser} 系列頭字，${esc(c.hd.bu)} <span class="ph">${esc(c.hd.rime)}</span> · §${c.hd.sec}</p>` : ''}`;
   }
   function viewChar(ch) {
@@ -455,7 +455,7 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
     const thumb = charThumb(ch), thumbType = c && c.g && own.length ? own[0] : (glyphsByChar.get(ch) || [])[0];
     const roles = [asRead.length && `<a data-scroll="r">拆分字形 <b>${asRead.length}</b></a>`, asComp.length && `<a data-scroll="c">作為部件 <b>${asComp.length}</b> 型</a>`, asCirc.length && `<a data-scroll="o">未拆分 <b>${asCirc.length}</b></a>`, own.length && `<a data-scroll="p">本字寫法 <b>${own.length}</b></a>`, jie.length && `<a data-scroll="j">他字借讀 <b>${jie.length}</b></a>`].filter(Boolean);
     let h = `<div class="zhead">${thumb && thumbType ? `<a class="glyphbox" href="#/t/${enc(thumbType.id)}?at=gallery" title="查看楚簡字形"><img src="${thumb}" alt="${esc(ch)}的楚簡字形"></a>` : ''}<div><div class="huge">${esc(ch)}</div><div class="mut">${c ? esc(c.py || '') : ''} ${c && c.gl ? '· ' + esc(c.gl) : ''} <span class="small">U+${ch.codePointAt(0).toString(16).toUpperCase()}</span></div><div class="small mut">${CATALOG_SET.has(ch) ? 'Schuessler 收錄字' : '其他字表收錄'}${!glyphCount(ch) ? ' · 暫無楚簡字形' : ''}</div></div><div class="roles">${roles.join('')}</div></div>`;
-    h += `<h2>擬音對照</h2>${kaomTable(ch)}`;
+    h += `<h2>上古構擬音對照</h2>${kaomTable(ch)}`;
     h += relationsPanel(ch, '本字');
     const decomposed = asRead.filter(t => t.r === ch && t.c && t.c.length);
     const components = [...new Set(decomposed.flatMap(t => t.c))];
@@ -482,7 +482,7 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
     const types = T.filter(t => (readOf(t) && list.includes(readOf(t))) || (t.c || []).some(c => list.includes(c)));
     return `<h1>GSR 諧聲系列 K. ${esc(ser)}</h1><div class="sub">${list.length} 字 · 本庫 ${inCorpus.length} 字</div>
       <div class="chips">${list.map(x => `<a href="#/z/${enc(x)}" class="${C[x] ? 'in' : ''}">${esc(x)}</a>`).join('')}</div>
-      <h2>本庫涉及的字 <span class="mut small">${inCorpus.length}</span></h2><div class="scroll"><table class="list"><tr><th>字</th><th>擬音</th><th>釋讀型</th><th>作部件</th></tr>${inCorpus.map(x => `<tr><td>${zi(x)}</td><td>${rdLine(x)}</td><td>${(byRead.get(x) || []).length}</td><td>${(byComp.get(x) || []).length}</td></tr>`).join('')}</table></div>
+      <h2>本庫涉及的字 <span class="mut small">${inCorpus.length}</span></h2><div class="scroll"><table class="list"><tr><th>字</th><th>上古構擬音</th><th>釋讀型</th><th>作部件</th></tr>${inCorpus.map(x => `<tr><td>${zi(x)}</td><td>${rdLine(x)}</td><td>${(byRead.get(x) || []).length}</td><td>${(byComp.get(x) || []).length}</td></tr>`).join('')}</table></div>
       <h2>釋讀或部件屬於此系列的字形 <span class="mut small">${types.length}</span></h2>${cards(types.sort((a, b) => b.n - a.n))}`;
   }
 
@@ -493,7 +493,7 @@ window.addEventListener('error', e => { const a = document.getElementById('app')
     if (f) rows = rows.filter(r => r.c.includes(f) || (C[r.c] && ((C[r.c].py || '').includes(f) || SYS.some(s => normIPA(C[r.c].ph[s.id].str).includes(normIPA(f))))));
     return `<h1>部件表</h1><div class="sub">${byComp.size} 個部件</div>
       <form onsubmit="event.preventDefault();location.hash='#/comps?f='+encodeURIComponent(this.f.value)" class="sbar"><input name="f" value="${esc(f)}" placeholder="篩選：部件字／拼音／擬音片段"><button type="submit">篩選</button></form>
-      <div class="scroll"><table class="list"><tr><th>部件</th><th>獨體寫法</th><th>型</th><th>圖</th><th>擬音</th><th>韻部</th></tr>
+      <div class="scroll"><table class="list"><tr><th>部件</th><th>獨體寫法</th><th>型</th><th>圖</th><th>上古構擬音</th><th>韻部</th></tr>
       ${rows.map(r => { const c = C[r.c]; return `<tr><td>${zi(r.c, true, 'big')}${c && c.nm ? `<span class="mut small"> →${esc(c.nm)}</span>` : ''}</td><td>${c && c.g ? `<img src="img/${c.g[0]}/${enc(c.g[1])}" alt="" style="width:34px;height:40px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:4px">` : ''}</td><td><a href="#/s?q=${enc(r.c)}&m=comp">${r.types}</a></td><td>${r.imgs}</td><td class="small">${rdLine(r.c)}</td><td class="small">${SYS.map(s => buOf(r.c, s.id).map(b => buLabel(b, s.id)).join('/')).filter(Boolean).join(' · ')}</td></tr>`; }).join('')}</table></div>`;
   }
 
